@@ -1,0 +1,54 @@
+# 1. Carregar pacotes e dados
+if(!require(vegan)) install.packages("vegan")
+if(!require(readxl)) install.packages("readxl")
+library(vegan)
+library(readxl)
+
+caminho <- "C:/Users/luigi/OneDrive/Desktop/dados_final.xlsx"
+dados <- read_excel(caminho)
+colnames(dados) <- make.names(colnames(dados))
+
+# 2. Preparar Matrizes
+ambiental <- dados[, 3:7]  
+generos   <- dados[, 8:17] 
+
+# Transformações RDA
+generos_hel <- decostand(generos, method = "hellinger")
+ambiental_pad <- scale(ambiental)
+mod_rda <- rda(generos_hel ~ ., data = as.data.frame(ambiental_pad))
+
+# Cores
+cores_generos <- rainbow(ncol(generos))
+nomes_generos <- colnames(generos)
+
+# ---------------------------------------------------------
+# 3. GRÁFICO COM QUADRO (BOX) FORÇADO
+# ---------------------------------------------------------
+
+# Margem direita larga (13) para a legenda
+par(mar = c(5, 4, 4, 13)) 
+
+# Plot
+plot(mod_rda, type = "n", scaling = 2, 
+     main = "RDA: Gêneros e Fatores Ambientais", xlab = "RDA 1", ylab = "RDA 2")
+
+# Elementos do gráfico
+text(mod_rda, display = "bp", col = "black", lwd = 2, cex = 0.9, font = 2)
+points(mod_rda, display = "species", pch = 19, col = cores_generos, cex = 1.5)
+points(mod_rda, display = "sites", pch = 3, col = "grey", cex = 0.8)
+
+# --- AQUI ESTÁ O QUADRO ---
+legend("topright", 
+       inset = c(-0.6, 0),      # Posição lateral
+       legend = nomes_generos, 
+       col = cores_generos, 
+       pch = 19, 
+       title = "Gêneros", 
+       
+       # Comandos que desenham o quadro:
+       xpd = TRUE,         # Permite desenhar fora
+       bty = "o",          # "o" LIGA o quadro
+       box.lwd = 3,        # Borda grossa (3) para ficar bem visível
+       box.col = "black",  # Cor da borda preta
+       bg = "white",       # Fundo branco
+       cex = 0.8)

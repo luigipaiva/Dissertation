@@ -1,0 +1,51 @@
+# 1. Carregar pacotes
+if(!require(vegan)) install.packages("vegan")
+if(!require(readxl)) install.packages("readxl")
+library(vegan)
+library(readxl)
+
+# 2. Importar os dados
+caminho <- "C:/Users/luigi/OneDrive/Desktop/dados_final.xlsx"
+dados <- read_excel(caminho)
+
+# Limpeza de nomes das colunas
+colnames(dados) <- make.names(colnames(dados))
+
+# 3. Separar as Matrizes
+ambiental <- dados[, 3:7]  # Clorofila até Transparência
+generos   <- dados[, 8:17] # Sphaerospermopsis até Dinophyceae
+
+# 4. Executar a ACC (CCA)
+# Nota: Usamos os dados brutos de abundância para CCA
+mod_cca <- cca(generos ~ ., data = ambiental)
+
+# 5. Criar Paleta de Cores para os Gêneros
+# Geramos uma cor única para cada uma das 10 colunas de gêneros
+cores_generos <- rainbow(ncol(generos))
+nomes_generos <- colnames(generos)
+
+# 6. Gerar o Gráfico Customizado
+# Ajustamos as margens para caber a legenda (mar = c(baixo, esquerda, cima, direita))
+par(mar = c(5, 4, 4, 12)) 
+
+# Plot base (apenas os vetores ambientais e eixos)
+plot(mod_cca, type = "n", scaling = 2, main = "ACC: Distribuição dos Gêneros por Fatores Ambientais")
+
+# Adicionar Vetores Ambientais (Setas Pretas)
+text(mod_cca, display = "bp", col = "black", lwd = 2, cex = 0.9, font = 2)
+
+# Adicionar Gêneros como Pontos Coloridos
+# 'points' coloca os símbolos, 'text' coloca os nomes (opcional)
+points(mod_cca, display = "species", pch = 19, col = cores_generos, cex = 1.5)
+
+# Adicionar Legenda Explicativa fora do gráfico
+legend("topright", inset = c(-1.9, 0), 
+       legend = nomes_generos, 
+       col = cores_generos, 
+       pch = 10, 
+       title = "Gêneros", 
+       xpd = TRUE, 
+       cex = 0.8)
+
+# Adicionar os Pontos de Coleta (em cinza para não distrair)
+points(mod_cca, display = "sites", pch = 3, col = "grey", cex = 0.7)
